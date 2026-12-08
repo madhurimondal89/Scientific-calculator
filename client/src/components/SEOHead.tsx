@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSSRHead } from './SSRHeadContext';
 
 interface SEOHeadProps {
   title: string;
@@ -15,10 +16,20 @@ export function SEOHead({
   description,
   canonical,
   ogType = 'website',
-  ogImage = 'https://www.calculatorfree.in/og-image.jpg',
+  ogImage = 'https://scientific.calculatorfree.in/favicon.png',
   keywords,
   noindex = false,
 }: SEOHeadProps) {
+  const ssrHead = useSSRHead();
+  if (ssrHead) {
+    ssrHead.title = title;
+    ssrHead.description = description;
+    ssrHead.canonical = canonical;
+    ssrHead.keywords = keywords;
+    ssrHead.robots = noindex ? 'noindex, nofollow' : 'index, follow';
+    ssrHead.ogType = ogType;
+    ssrHead.ogImage = ogImage;
+  }
   useEffect(() => {
     // Set page title
     document.title = title;

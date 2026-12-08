@@ -144,7 +144,7 @@ export default function Home() {
     return <Plug className={className} />;
   }
 
-  const baseUrl = 'https://www.calculatorfree.in';
+  const baseUrl = 'https://scientific.calculatorfree.in';
 
   return (
     <div className="min-h-screen bg-background">
@@ -154,7 +154,7 @@ export default function Home() {
         description="Access 100+ free engineering calculators for electrical, electronics, PCB design, renewable energy, and more. Professional-grade calculation tools for engineers, students, and scientists."
         canonical={baseUrl}
         keywords="engineering calculator, electrical calculator, electronics calculator, PCB calculator, ohms law calculator, power calculator, voltage calculator, free calculator"
-        ogImage={`${baseUrl}/og-image.jpg`}
+        ogImage={`${baseUrl}/favicon.png`}
       />
       
       {/* Schema.org Structured Data */}

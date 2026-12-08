@@ -1,6 +1,6 @@
 import { calculators } from "@shared/schema";
 
-const BASE_URL = 'https://www.calculatorfree.in';
+const BASE_URL = 'https://scientific.calculatorfree.in';
 
 export interface CalculatorMetadata {
   id: string;

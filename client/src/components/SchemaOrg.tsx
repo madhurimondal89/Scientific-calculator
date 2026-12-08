@@ -1,10 +1,16 @@
 import { useEffect, useRef } from 'react';
+import { useSSRHead } from './SSRHeadContext';
 
 interface SchemaOrgProps {
   schema: object | object[];
 }
 
 export function SchemaOrg({ schema }: SchemaOrgProps) {
+  const ssrHead = useSSRHead();
+  if (ssrHead) {
+    ssrHead.schemas.push(schema);
+  }
+
   const scriptIdRef = useRef(`schema-org-${Math.random().toString(36).substr(2, 9)}`);
 
   useEffect(() => {

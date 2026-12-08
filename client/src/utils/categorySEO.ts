@@ -1,6 +1,6 @@
 import { calculators, calculatorCategories } from "@shared/schema";
 
-const BASE_URL = 'https://www.calculatorfree.in';
+const BASE_URL = 'https://scientific.calculatorfree.in';
 
 export interface CategoryMetadata {
   slug: string;

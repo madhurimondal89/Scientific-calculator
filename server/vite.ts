@@ -2,6 +2,22 @@ import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
 import { type Server } from "http";
+import { calculators, calculatorCategories } from "@shared/schema";
+
+const validRoutes = new Set<string>([
+  "/",
+  ...calculatorCategories.map(
+    (cat) => `/category/${cat.toLowerCase().replace(/\s+&\s+/g, "-").replace(/\s+/g, "-")}`
+  ),
+  ...calculators.map((c) => c.path),
+]);
+
+function normalizeRoutePath(reqPath: string): string {
+  if (reqPath.length > 1 && reqPath.endsWith("/")) {
+    return reqPath.slice(0, -1);
+  }
+  return reqPath;
+}
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
@@ -76,10 +92,40 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  app.use(
+    express.static(distPath, {
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "public, max-age=3600");
+        } else {
+          res.setHeader("Cache-Control", "public, max-age=86400");
+        }
+      },
+    })
+  );
 
-  // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  // Serve prerendered HTML for known routes; return 404 for unknown routes
+  app.get("*", (req, res) => {
+    const normalized = normalizeRoutePath(req.originalUrl.split("?")[0]);
+    if (!validRoutes.has(normalized)) {
+      const notFoundFile = path.resolve(distPath, "404.html");
+      if (fs.existsSync(notFoundFile)) {
+        return res.status(404).sendFile(notFoundFile);
+      }
+      return res.status(404).sendFile(path.resolve(distPath, "index.html"));
+    }
+
+    const routeHtml =
+      normalized === "/"
+        ? path.resolve(distPath, "index.html")
+        : path.resolve(distPath, normalized.replace(/^\//, ""), "index.html");
+
+    if (fs.existsSync(routeHtml)) {
+      return res.sendFile(routeHtml);
+    }
+
+    return res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

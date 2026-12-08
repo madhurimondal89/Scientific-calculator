@@ -1,6 +1,6 @@
 import { calculators, calculatorCategories } from "@shared/schema";
 
-const BASE_URL = 'https://www.calculatorfree.in';
+const BASE_URL = 'https://scientific.calculatorfree.in';
 
 // Convert category name to slug
 function categoryToSlug(category: string): string {
